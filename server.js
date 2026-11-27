@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
+const path = require('path');
 const { GoogleGenerativeAI } = require('@google/generative-ai');
 require('dotenv').config();
 
@@ -14,7 +15,8 @@ const genAI = GEMINI_API_KEY ? new GoogleGenerativeAI(GEMINI_API_KEY) : null;
 app.use(cors());
 app.use(express.json());
 // 정적 파일 서빙 (HTML, CSS, JS)
-app.use(express.static('public'));
+// Vercel에서는 프로젝트 루트에 public 폴더 사용
+app.use(express.static(path.join(__dirname, 'public')));
 
 // 유해 도메인 및 금칙어 1차 필터링
 const BANNED_TERMS = [
@@ -194,7 +196,8 @@ app.get('/health', (req, res) => {
   });
 });
 
-app.get('/', (req, res) => {
+// API 엔드포인트 정보
+app.get('/api', (req, res) => {
   res.json({
     message: '학생 안전 검색 & 핵심 키워드 추출 API',
     endpoints: {
@@ -203,6 +206,11 @@ app.get('/', (req, res) => {
       health: 'GET /health',
     },
   });
+});
+
+// 루트 경로에서는 index.html 제공 (SPA)
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
 const PORT = process.env.PORT || 3000;
