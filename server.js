@@ -121,19 +121,15 @@ async function summarizeWithGemini(title, description, subject, school) {
   try {
     const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
 
-    const prompt = `다음 웹 문서를 고등학교 ${school} 학생이 이해할 수 있도록 요약해주세요:
+    const prompt = `다음 웹 문서를 ${school} 에 맞는 웹페이지만 추출해 주세요.:
 
 제목: ${title}
 내용: ${description}
 과목: ${subject || '일반'}
 
-**요구사항:**
-1. 복잡한 용어는 쉽게 설명
-2. 100-150 단어로 간결하게
-3. 고등학생 눈높이에 맞추기
-4. 핵심 개념 정리
 
-요약:`;
+
+추출:`;
 
     const result = await model.generateContent(prompt);
     const response = await result.response;
