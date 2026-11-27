@@ -13,6 +13,8 @@ const genAI = GEMINI_API_KEY ? new GoogleGenerativeAI(GEMINI_API_KEY) : null;
 
 app.use(cors());
 app.use(express.json());
+// 정적 파일 서빙 (HTML, CSS, JS)
+app.use(express.static('public'));
 
 // 유해 도메인 및 금칙어 1차 필터링
 const BANNED_TERMS = [

@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🫧 학생 안전 키워드 탐색기</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif;
+      background: #f0f9ff;
+      color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 36px 20px 64px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(14, 116, 144, 0.08);
+      border: 1px solid #e0f2fe;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0369a1;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .desc {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: #64748b;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 1.5px solid #bae6fd;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    .btn {
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+
+    .bubble-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 210px;
+      padding: 24px 16px;
+      margin-top: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 100%);
+      border: 1px solid #7dd3fc;
+    }
+
+    .bubble {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset -5px -7px 14px rgba(255, 255, 255, 0.7),
+        0 8px 18px rgba(3, 105, 161, 0.16);
+      backdrop-filter: blur(4px);
+      color: #0f172a;
+      font-weight: 700;
+      line-height: 1.25;
+      word-break: keep-all;
+      padding: 10px;
+      cursor: pointer;
+      animation: floatBubble 3.2s ease-in-out infinite;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .bubble::after {
+      content: "";
+      position: absolute;
+      top: 14%;
+      left: 20%;
+      width: 24%;
+      height: 14%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.9);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .bubble:hover {
+      transform: scale(1.1) !important;
+      z-index: 2;
+      box-shadow:
+        inset -5px -7px 14px rgba(255, 255, 255, 0.85),
+        0 12px 24px rgba(2, 132, 199, 0.28);
+    }
+
+    .bubble.selected {
+      border: 3px solid #1d4ed8;
+      color: #1e3a8a;
+      box-shadow:
+        0 0 0 5px rgba(59, 130, 246, 0.25),
+        0 12px 24px rgba(29, 78, 216, 0.3);
+      transform: scale(1.08);
+    }
+
+    .selected-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 1.5px solid #93c5fd;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .selected-label {
+      font-size: 0.82rem;
+      color: #64748b;
+      display: block;
+    }
+
+    .selected-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #1d4ed8;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .result-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+
+    .result-item:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.08);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .result-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0369a1;
+    }
+
+    .result-date {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+
+    .result-desc {
+      font-size: 0.92rem;
+      color: #334155;
+      line-height: 1.5;
+    }
+
+    .result-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .keyword-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #0369a1;
+      font-weight: 600;
+    }
+
+    .result-link {
+      font-size: 0.8rem;
+      color: #059669;
+      word-break: break-all;
+    }
+
+    .status-text {
+      color: #475569;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 20px 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .keyword-section {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .keyword-section-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 1. 검색 입력 카드 -->
+    <div class="card">
+      <h1>🫧 키워드 탐색기</h1>
+      <p class="desc">검색어를 입력하면 핵심 키워드와 학생 안전 검증 결과를 보여줍니다.</p>
+
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="검색어를 입력하세요 (예: 부산, 인공지능, 기후 변화)"
+        />
+        <button type="button" id="searchBtn" class="btn btn-primary">검색</button>
+      </div>
+    </div>
+
+    <!-- 2. 핵심 키워드 카드 -->
+    <div id="bubbleCard" class="card hidden">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 id="bubbleHeading">핵심 키워드</h2>
+        <span style="font-size: 0.85rem; color: #64748b;">을 클릭해 주제를 선택하세요</span>
+      </div>
+
+      <div id="bubbleStage" class="bubble-stage"></div>
+
+      <div id="selectedBox" class="selected-box hidden">
+        <div>
+          <span class="selected-label">선택된 주제</span>
+          <span id="selectedValue" class="selected-value"></span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="reSearchBtn" class="btn btn-primary" style="padding: 8px 14px; font-size: 0.88rem;">
+            이 주제로 새 검색
+          </button>
+          <button type="button" id="clearSelectBtn" class="btn" style="padding: 8px 14px; font-size: 0.88rem;">
+            선택 해제
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 검색 결과 목록 카드 -->
+    <div class="card">
+      <h2 id="resultsHeading">검색 결과</h2>
+      <div id="resultsContainer">
+        <p class="status-text">검색어를 입력하고 검색 버튼을 눌러 주세요.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // API 엔드포인트 (로컬 또는 Vercel)
+    const API_BASE = window.location.origin;
+    const API_URL = `${API_BASE}/search?query=`;
+
+    const BUBBLE_COLORS = [
+      'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(147, 197, 253, 0.65) 60%, rgba(59, 130, 246, 0.5))',
+      'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(167, 243, 208, 0.65) 60%, rgba(16, 185, 129, 0.5))',
+      'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(221, 214, 254, 0.65) 60%, rgba(139, 92, 246, 0.5))',
+      'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(254, 215, 170, 0.65) 60%, rgba(249, 115, 22, 0.5))',
+      'radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(251, 207, 232, 0.65) 60%, rgba(236, 72, 153, 0.5))',
+    ];
+
+    const searchInput = document.getElementById('searchInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const bubbleCard = document.getElementById('bubbleCard');
+    const bubbleHeading = document.getElementById('bubbleHeading');
+    const bubbleStage = document.getElementById('bubbleStage');
+    const selectedBox = document.getElementById('selectedBox');
+    const selectedValue = document.getElementById('selectedValue');
+    const reSearchBtn = document.getElementById('reSearchBtn');
+    const clearSelectBtn = document.getElementById('clearSelectBtn');
+    const resultsHeading = document.getElementById('resultsHeading');
+    const resultsContainer = document.getElementById('resultsContainer');
+
+    let state = {
+      query: '',
+      keywords: [],
+      results: [],
+      selectedTopic: null,
+    };
+
+    function decodeHtmlEntities(str) {
+      if (!str) return '';
+      const txt = document.createElement('textarea');
+      txt.innerHTML = String(str);
+      return txt.value.replace(/<[^>]*>/g, '').trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(isoStr) {
+      if (!isoStr) return '';
+      const date = new Date(isoStr);
+      if (isNaN(date.getTime())) return '';
+      return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function renderBubbles() {
+      if (state.keywords.length === 0) {
+        bubbleCard.classList.add('hidden');
+        return;
+      }
+
+      bubbleCard.classList.remove('hidden');
+      bubbleHeading.textContent = `핵심 키워드 (${state.keywords.length}개)`;
+      bubbleStage.innerHTML = '';
+
+      state.keywords.forEach((keyword, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bubble';
+        if (state.selectedTopic === keyword) {
+          btn.classList.add('selected');
+        }
+        btn.textContent = keyword;
+
+        const diameter = Math.max(80, 116 - idx * 3);
+        btn.style.width = `${diameter}px`;
+        btn.style.height = `${diameter}px`;
+        btn.style.fontSize = diameter >= 100 ? '14px' : '13px';
+        btn.style.background = BUBBLE_COLORS[idx % BUBBLE_COLORS.length];
+        btn.style.animationDelay = `${(idx % 5) * 0.35}s`;
+
+        btn.addEventListener('click', () => {
+          state.selectedTopic = state.selectedTopic === keyword ? null : keyword;
+          renderAll();
+        });
+
+        bubbleStage.appendChild(btn);
+      });
+
+      if (state.selectedTopic) {
+        selectedValue.textContent = `🫧 ${state.selectedTopic}`;
+        selectedBox.classList.remove('hidden');
+      } else {
+        selectedBox.classList.add('hidden');
+      }
+    }
+
+    function renderResults() {
+      let filtered = state.results;
+
+      if (state.selectedTopic) {
+        const compactTopic = state.selectedTopic.replace(/\s+/g, '').toLowerCase();
+        const matched = state.results.filter((item) => {
+          const compactText = `${item.title} ${item.description}`.replace(/\s+/g, '').toLowerCase();
+          return compactText.includes(compactTopic);
+        });
+        filtered = matched.length > 0 ? matched : state.results;
+        resultsHeading.textContent = `'${state.selectedTopic}' 관련 검색 결과 (${filtered.length}건)`;
+      } else {
+        resultsHeading.textContent = `검색 결과 (${state.results.length}건)`;
+      }
+
+      if (filtered.length === 0) {
+        resultsContainer.innerHTML = '<p class="status-text">표시할 검색 결과가 없습니다.</p>';
+        return;
+      }
+
+      const itemsHtml = filtered
+        .map((item) => {
+          const cleanTitle = decodeHtmlEntities(item.title);
+          const cleanDesc = decodeHtmlEntities(item.description);
+          const dateText = formatDate(item.datetime);
+          
+          // 키워드 표시 (있는 경우)
+          let keywordsHtml = '';
+          if (item.keywords && Array.isArray(item.keywords) && item.keywords.length > 0) {
+            const keywordTags = item.keywords.slice(0, 5)
+              .map((kw) => `<span class="keyword-tag">${escapeHtml(kw)}</span>`)
+              .join('');
+            keywordsHtml = `
+              <div class="keyword-section">
+                <div class="keyword-section-label">📚 핵심 키워드</div>
+                <div class="result-keywords">${keywordTags}</div>
+              </div>
+            `;
+          }
+
+          return `
+            <a class="result-item" href="${escapeHtml(item.link)}" target="_blank" rel="noreferrer">
+              <div class="result-header">
+                <span class="result-title">${escapeHtml(cleanTitle)}</span>
+                ${dateText ? `<span class="result-date">${dateText}</span>` : ''}
+              </div>
+              <div class="result-desc">${escapeHtml(cleanDesc)}</div>
+              ${keywordsHtml}
+              <div class="result-link">${escapeHtml(item.link)}</div>
+            </a>
+          `;
+        })
+        .join('');
+
+      resultsContainer.innerHTML = `<div class="results-list">${itemsHtml}</div>`;
+    }
+
+    function renderAll() {
+      renderBubbles();
+      renderResults();
+    }
+
+    async function fetchSearch(query) {
+      const trimmed = query.trim();
+      if (!trimmed) return;
+
+      searchBtn.disabled = true;
+      searchBtn.textContent = '검색 중...';
+      state.query = trimmed;
+      state.selectedTopic = null;
+      selectedBox.classList.add('hidden');
+      bubbleCard.classList.add('hidden');
+      resultsHeading.textContent = '검색 결과';
+      resultsContainer.innerHTML = '<p class="status-text">키워드와 검색 결과를 불러오는 중입니다...</p>';
+
+      try {
+        const res = await fetch(`${API_URL}${encodeURIComponent(trimmed)}`);
+        if (!res.ok) {
+          throw new Error(`HTTP 오류 (${res.status})`);
+        }
+
+        const data = await res.json();
+        
+        // 응답 형식 호환성 처리
+        if (data.results && Array.isArray(data.results)) {
+          // /search/keywords 형식의 응답
+          if (data.results[0]?.keywords) {
+            state.keywords = data.results[0].keywords || [];
+            state.results = data.results;
+          } else {
+            // /search 형식의 응답
+            state.keywords = data.keywords || [];
+            state.results = data.results;
+          }
+        } else {
+          state.keywords = data.keywords || [];
+          state.results = data.results || [];
+        }
+
+        renderAll();
+      } catch (err) {
+        resultsContainer.innerHTML = `<p class="status-text" style="color: #dc2626;">요청 실패: ${escapeHtml(err.message)}</p>`;
+      } finally {
+        searchBtn.disabled = false;
+        searchBtn.textContent = '검색';
+      }
+    }
+
+    searchBtn.addEventListener('click', () => fetchSearch(searchInput.value));
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') fetchSearch(searchInput.value);
+    });
+
+    reSearchBtn.addEventListener('click', () => {
+      if (!state.selectedTopic) return;
+      searchInput.value = state.selectedTopic;
+      fetchSearch(state.selectedTopic);
+    });
+
+    clearSelectBtn.addEventListener('click', () => {
+      state.selectedTopic = null;
+      renderAll();
+    });
+  </script>
+</body>
+</html>
